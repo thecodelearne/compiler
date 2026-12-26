@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fast C++ Compiler</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
+    .container { max-width: 960px; margin: auto; }
+    textarea { width: 100%; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-family: monospace; font-size: 14px; box-sizing: border-box; }
+    #code { height: 280px; }
+    #stdin { height: 70px; margin-top: 10px; }
+    button { background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin: 12px 0; }
+    button:hover { background: #2563eb; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+    .card { background: #1e293b; padding: 12px; border-radius: 8px; border: 1px solid #334155; }
+    .card span { display: block; font-size: 12px; color: #94a3b8; }
+    .card strong { font-size: 16px; color: #38bdf8; }
+    pre { background: #020617; padding: 14px; border-radius: 8px; border: 1px solid #334155; min-height: 100px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Fast C++ Compiler & Complexity Analyzer</h2>
+    <textarea id="code">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+int main() {
+    int n = 5;
+    vector&lt;int&gt; a(n);
+    for(int i = 0; i &lt; n; i++) a[i] = i * 10;
+    for(int x : a) cout &lt;&lt; x &lt;&lt; " ";
+    return 0;
+}</textarea>
+    <textarea id="stdin" placeholder="Custom Input (stdin)..."></textarea>
+    <button onclick="runCode()">Run Code</button>
+
+    <div class="metrics">
+      <div class="card"><span>Status</span><strong id="status">-</strong></div>
+      <div class="card"><span>Run Time</span><strong id="runtime">-</strong></div>
+      <div class="card"><span>Time Complexity</span><strong id="tc">-</strong></div>
+      <div class="card"><span>Space Complexity</span><strong id="sc">-</strong></div>
+    </div>
+
+    <pre id="output">Output will appear here...</pre>
+  </div>
+
+  <script>
+    const API_URL = "https://supreme-avatar-expected-criteria.trycloudflare.com/compile";
+
+    async function runCode() {
+      document.getElementById('status').innerText = "Running...";
+      document.getElementById('output').innerText = "";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code: document.getElementById('code').value,
+            input: document.getElementById('stdin').value
+          })
+        });
+        const data = await res.json();
+        document.getElementById('status').innerText = data.status;
+        document.getElementById('runtime').innerText = data.runtime_ms + " ms";
+        document.getElementById('tc').innerText = data.time_complexity;
+        document.getElementById('sc').innerText = data.space_complexity;
+        document.getElementById('output').innerText = data.output || "(No Output)";
+      } catch (err) {
+        document.getElementById('status').innerText = "Error";
+        document.getElementById('output').innerText = "Failed to connect to compiler backend: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
